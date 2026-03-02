@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12A11 - Mãi Bên Nhau</title>
+    <style>
+        /* --- CSS CORE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { min-height: 100vh; display: flex; justify-content: center; align-items: center; background: #DB7093; color: white; padding: 10px; }
+        
+        .container { 
+            background: rgba(48, 25, 52, 0.95); padding: 25px; border-radius: 28px; color: #DEB887;
+            backdrop-filter: blur(20px); border: 1px solid rgba(48, 25, 52, 0.95); 
+            width: 100%; max-width: 480px; text-align: center; box-shadow: 0 25px 50px rgba(48, 25, 52, 0.95);
+        }
+
+        /* Countdown */
+        .countdown-container { color: #8B0000; background: linear-gradient(135deg, #FF00FF, #800080); margin: 15px 0; padding: 15px; border-radius: 18px; display: flex; justify-content: space-around; }
+        .time-box span { display: block; font-size: 20px; font-weight: 800; }
+        .time-box label { font-size: 10px; opacity: 0.8; }
+
+        /* Grid Menu */
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .card { 
+            background: rgba(255,0,255,0.3); padding: 15px; border-radius: 18px; border: 1px solid #FF5733;
+            cursor: pointer; transition: 0.3s; text-align: left;
+        }
+        .card:hover { transform: translateY(-3px); border-color: #60a5fa; background: #2d3748; }
+        .card h4 { font-size: 13px; color: #F08080; }
+        .card p { font-size: 10px; color: #FFB6C1; }
+
+        /* Panel Nội Dung */
+        #details-panel { 
+            display: none; margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.05); 
+            border-radius: 15px; border: 1px solid #334155; text-align: left; animation: fadeIn 0.4s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Chat/Message Wall */
+        #chat-box { height: 120px; overflow-y: auto; background: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 12px; border: 1px solid #334155; }
+        .msg-item { margin-bottom: 5px; padding: 5px; border-radius: 5px; background: rgba(59, 130, 246, 0.1); }
+        .msg-item b { color: #60a5fa; }
+
+        /* Forms */
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; outline: none; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #D2691E; color: #C0C0C0; font-weight: 600; cursor: pointer; }
+        .btn-send { width: 30%; padding: 8px; margin-top: 0; }
+
+        #main-page { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-page" class="container">
+        <h2 style="margin-bottom: 10px;">🎓 12A11 là gia đình thứ 2</h2>
+        <input type="text" id="user" placeholder="User: admin hoặc 12a11">
+        <input type="password" id="pass" placeholder="Mật khẩu">
+        <button onclick="login()">ĐĂNG NHẬP</button>
+    </div>
+
+    <div id="main-page" class="container">
+        <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 10px;">
+            <span id="user-role" style="background:#10b981; padding:2px 10px; border-radius:10px;">ADMIN</span>
+            <span id="date-now"></span>
+        </div>
+        <h3 id="welcome-msg" style="text-align: left;">Chào bạn!</h3>
+
+        <div class="countdown-container">
+            <div class="time-box"><span id="days">00</span><label>Ngày</label></div>
+            <div class="time-box"><span id="hours">00</span><label>Giờ</label></div>
+            <div class="time-box"><span id="mins">00</span><label>Phút</label></div>
+            <div class="time-box"><span id="secs">00</span><label>Giây</label></div>
+        </div>
+
+        <div class="grid-menu">
+            <div class="card" onclick="showContent('thanhvien')"><h4>👥 Thành viên</h4><p>47 thành viên</p></div>
+            <div class="card" onclick="showContent('khode')"><h4>📚Kho Đề</h4><p>Ôn thi cấp tốc 2026</p></div>
+            <div class="card" onclick="showContent('chat')"><h4>💬 Lời Chúc</h4><p>Gửi tin nhắn cho lớp</p></div>
+            <div class="card" onclick="showContent('lofi')"><h4>🎵 Lofi</h4><p>Nhạc chill ôn thi</p></div>
+            <div class="card" onclick="showContent('siso')"><h4>📋 Sĩ Số</h4><p>Cập nhật trạng thái lớp</p></div>
+            <div class="card" onclick="showContent('kyniem')"><h4>🎞 Kỷ Niệm</h4><p>Lưu giữ khoảnh khắc</p></div>
+        </div>
+
+        <div id="details-panel">
+            <h4 id="panel-title" style="margin-bottom:10px; color:#60a5fa; border-bottom:1px solid #334155;">Chi tiết</h4>
+            <div id="panel-body"></div>
+        </div>
+
+        <button onclick="location.reload()" style="background:transparent; color:#94a3b8; font-size:12px; border:1px solid #334155; margin-top:20px;">ĐĂNG XUẤT</button>
+    </div>
+
+    <script>
+        let currentUser = "";
+
+        function login() {
+            const u = document.getElementById('user').value;
+            const p = document.getElementById('pass').value;
+            if((u === "admin" && p === "12a11pro") 
+            || (u === "thiên ân" && p === "12a11") 
+            || (u === "nguyên bảo" && p === "12a11") 
+            || (u === "quán anh" && p === "12a11")
+            || (u === "12a11" && p === "12a11")
+            || (u === "12a11" && p === "12a11")
+            || (u === "12a11" && p === "12a11")
+            || (u === "12a11" && p === "12a11")
+            || (u === "12a11" && p === "12a11")
+            ) {
+                currentUser = u;
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('main-page').style.display = 'block';
+                document.getElementById('user-role').innerText = u.toUpperCase();
+                document.getElementById('welcome-msg').innerText = "Chào " + (u === "admin" ? "Lớp Trưởng!" : "12A11-er!");
+                document.getElementById('date-now').innerText = new Date().toLocaleDateString('vi-VN');
+                setInterval(updateCountdown, 1000);
+            } else { alert("Sai thông tin!"); }
+        }
+
+        function showContent(type) {
+            const panel = document.getElementById('details-panel');
+            const title = document.getElementById('panel-title');
+            const body = document.getElementById('panel-body');
+            panel.style.display = 'block';
+
+            if(type === 'thanhvien') {
+                title.innerText = "👥 Thành viên";
+                body.innerHTML = window.open('https://docs.google.com/spreadsheets/d/14uXtb0jk0q4nkjcRfMNjYZkHd4sXMFoJ0qoQvkX8K3o/edit?usp=sharing', '_blank');
+            } else if(type === 'khode') {
+                title.innerText = "📚Kho Đề";
+                body.innerHTML = window.open('https://tailieuonthi.org/', '_blank');
+            } else if(type === 'siso') {
+                title.innerText = " Sĩ Số";
+                body.innerHTML = 'Lớp trưởng đã điểm danh: 47/47 bạn có mặt!';
+            } else if(type === 'kyniem') {
+                title.innerText = " Kỷ Niệm";
+                body.innerHTML = window.open('https://sites.google.com/view/12345678987654321an/trang-ch%E1%BB%A7', '_blank');
+            } else if(type === 'lofi') {
+                title.innerText = "🎵 NHẠC TẬP TRUNG";
+                body.innerHTML = '<iframe width="100%" height="80" src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1" frameborder="0"></iframe>';
+            } else if(type === 'chat') {
+               title.innerText = "💬 LỜI CHÚC TỪ 12A11";
+                let resetBtn = (currentUser === 'admin') ? `<button class="btn btn-reset" onclick="resetChat()">🗑 RESET BỨC TƯỜNG</button>` : '';
+                
+                body.innerHTML = `
+                    ${resetBtn}
+                    <div id="chat-box"></div>
+                    <div style="display:flex; gap:5px;">
+                        <input type="text" id="mI" placeholder="Nhập lời chúc..." style="margin:0">
+                        <button class="btn btn-send" onclick="sendMsg()">Gửi</button>
+                    </div>
+                `;
+                loadMsgs();
+            }
+        }
+
+       // --- HÀM GỬI TIN NHẮN MỚI ---
+        function sendMsg() {
+            const input = document.getElementById('mI');
+            if(!input.value.trim()) return;
+            
+            let msgs = JSON.parse(localStorage.getItem('msgs_12a11') || '[]');
+            msgs.push({ user: currentUser, text: input.value, time: new Date().toLocaleTimeString() });
+            localStorage.setItem('msgs_12a11', JSON.stringify(msgs));
+            
+            input.value = ""; 
+            loadMsgs();
+        }
+
+        // --- HÀM TẢI TIN NHẮN ---
+        function loadMsgs() {
+            const box = document.getElementById('chat-box');
+            let msgs = JSON.parse(localStorage.getItem('msgs_12a11') || '[]');
+            if(box) {
+                box.innerHTML = msgs.length > 0 ? 
+                    msgs.map(m => `<div class="msg-item"><b>[${m.user}]</b>: ${m.text}</div>`).join('') : 
+                    '<p style="color:#666; font-style:italic">Chưa có lời chúc nào...</p>';
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        // --- HÀM RESET (XÓA SẠCH) ---
+        function resetChat() {
+            if(confirm("Bạn có chắc chắn muốn xóa sạch toàn bộ lời nhắn của lớp không?")) {
+                localStorage.removeItem('msgs_12a11');
+                loadMsgs();
+            }
+        }
+
+        function updateCountdown() {
+            const gap = new Date("June 12, 2026 07:30:00").getTime() - new Date().getTime();
+            document.getElementById('days').innerText = Math.floor(gap / 86400000);
+            document.getElementById('hours').innerText = Math.floor((gap % 86400000) / 3600000);
+            document.getElementById('mins').innerText = Math.floor((gap % 3600000) / 60000);
+            document.getElementById('secs').innerText = Math.floor((gap % 60000) / 1000);
+        }
+    </script>
+</body>
+</html>
